@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Chemistry: Elements, Compounds & Mixtures</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        .quiz-option.selected {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+            border-color: #2563eb; /* blue-600 */
+        }
+        .quiz-option:hover:not(.selected) {
+             background-color: #eff6ff; /* blue-50 */
+        }
+        .correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* red-600 */
+        }
+        .explanation {
+            background-color: #f3f4f6; /* gray-100 */
+            border-left: 4px solid #6b7280; /* gray-500 */
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        /* Molecule Animation */
+        .atom {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .oxygen { background-color: #ef4444; }
+        .hydrogen { background-color: #d1d5db; }
+        @keyframes formWater {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(40px, 0); }
+            100% { transform: translate(40px, 0); }
+        }
+        @keyframes formWater2 {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(-40px, 0); }
+            100% { transform: translate(-40px, 0); }
+        }
+        @keyframes bond {
+            0%, 50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        .bond {
+            position: absolute;
+            background-color: #9ca3af;
+            height: 4px;
+            width: 30px;
+            animation: bond 4s ease-in-out forwards;
+        }
+        /* Mixture Animation */
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: move 10s linear infinite;
+        }
+        .salt { background-color: #a78bfa; } /* violet-400 */
+        .water { background-color: #60a5fa; } /* blue-400 */
+        .sand { background-color: #fbbf24; } /* amber-400 */
+        @keyframes move {
+            100% { transform: translate(var(--tx), var(--ty)); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-600">Chemistry Explorer</h1>
+            <div>
+                <a href="#learn" class="text-gray-600 hover:text-blue-600 px-3 py-2">Learn</a>
+                <a href="#quiz" class="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700 transition">Take Quiz</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Learning Section -->
+        <section id="learn">
+            <h2 class="text-4xl font-bold text-center mb-4">Elements, Compounds & Mixtures</h2>
+            <p class="text-center text-lg text-gray-600 mb-12 max-w-3xl mx-auto">An interactive journey into the fundamental building blocks of matter. Explore the concepts with animations and visuals!</p>
+
+            <!-- Classification of Matter -->
+            <div class="bg-white p-8 rounded-xl shadow-lg mb-12">
+                <h3 class="text-2xl font-bold mb-4 text-center">Classification of Matter</h3>
+                <img src="https://i.imgur.com/wY3w0g5.png" alt="Classification of Matter Diagram" class="mx-auto rounded-lg" onerror="this.onerror=null;this.src='https://placehold.co/800x400/e2e8f0/4a5568?text=Classification+Diagram';">
+            </div>
+
+            <!-- Pure Substances -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-bold mb-8 text-center">Pure Substances</h3>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Elements -->
+                    <div class="card bg-white p-6 rounded-xl shadow-md">
+                        <h4 class="text-2xl font-bold mb-3 text-blue-600">Elements</h4>
+                        <p class="mb-4">A pure substance that cannot be broken down into simpler substances by chemical means. It consists of only one type of atom.</p>
+                        <div class="space-y-3">
+                            <p><strong>Metals:</strong> Good conductors, malleable, ductile (e.g., Iron, Gold).</p>
+                            <p><strong>Non-metals:</strong> Poor conductors, brittle (e.g., Oxygen, Carbon).</p>
+                            <p><strong>Metalloids:</strong> Have properties of both metals and non-metals (e.g., Silicon).</p>
+                            <p><strong>Noble Gases:</strong> Chemically inert gases (e.g., Helium, Neon).</p>
+                        </div>
+                    </div>
+                    <!-- Compounds -->
+                    <div class="card bg-white p-6 rounded-xl shadow-md">
+                        <h4 class="text-2xl font-bold mb-3 text-green-600">Compounds</h4>
+                        <p class="mb-4">A pure substance formed when two or more elements are chemically bonded together in a fixed ratio.</p>
+                        <p class="mb-4"><strong>Example: Water (H₂O)</strong></p>
+                        <div class="relative h-24 flex items-center justify-center bg-gray-100 rounded-lg p-4">
+                            <!-- Atoms before reaction -->
+                            <div class="absolute flex items-center" style="animation: formWater 4s ease-in-out forwards;">
+                                <div class="atom hydrogen">H</div>
+                                <div class="atom hydrogen ml-10">H</div>
+                            </div>
+                             <div class="absolute" style="animation: formWater2 4s ease-in-out forwards;">
+                                <div class="atom oxygen">O</div>
+                            </div>
+                            <!-- Water molecule after reaction -->
+                            <div class="absolute flex items-center" style="opacity:0; animation: bond 4s ease-in-out forwards;">
+                                <div class="atom hydrogen" style="transform: translate(-35px, -20px);">H</div>
+                                <div class="bond" style="transform: rotate(-45deg) translate(-15px, -8px);"></div>
+                                <div class="atom oxygen">O</div>
+                                <div class="bond" style="transform: rotate(45deg) translate(15px, -8px);"></div>
+                                <div class="atom hydrogen" style="transform: translate(35px, -20px);">H</div>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-sm text-center text-gray-500">Animation: Two Hydrogen atoms and one Oxygen atom combine to form a water molecule.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mixtures -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-bold mb-8 text-center">Mixtures (Impure Substances)</h3>
+                <p class="text-center text-lg text-gray-600 mb-8 max-w-3xl mx-auto">A substance made by combining two or more different materials in such a way that no chemical reaction occurs.</p>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Homogeneous -->
+                    <div class="card bg-white p-6 rounded-xl shadow-md">
+                        <h4 class="text-2xl font-bold mb-3 text-purple-600">Homogeneous Mixture</h4>
+                        <p class="mb-4">A mixture where the components are uniformly distributed. You can't see the different parts. (e.g., Saltwater, Air)</p>
+                        <div class="relative h-40 bg-blue-100 rounded-lg overflow-hidden">
+                            <!-- Particles for Homogeneous Mixture -->
+                        </div>
+                        <p class="mt-4 text-sm text-center text-gray-500">Visual: Particles are evenly mixed.</p>
+                    </div>
+                    <!-- Heterogeneous -->
+                    <div class="card bg-white p-6 rounded-xl shadow-md">
+                        <h4 class="text-2xl font-bold mb-3 text-orange-600">Heterogeneous Mixture</h4>
+                        <p class="mb-4">A mixture where the components are not uniformly distributed. You can see the different parts. (e.g., Sand and water, Salad)</p>
+                        <div class="relative h-40 bg-blue-100 rounded-lg overflow-hidden">
+                            <!-- Particles for Heterogeneous Mixture -->
+                        </div>
+                         <p class="mt-4 text-sm text-center text-gray-500">Visual: Particles are unevenly mixed, with some settling at the bottom.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Separation Techniques -->
+            <div>
+                <h3 class="text-3xl font-bold mb-8 text-center">Separation Techniques</h3>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Filtration -->
+                    <div class="card bg-white p-6 rounded-xl shadow-md text-center">
+                        <img src="https://i.imgur.com/g7fU1yC.png" alt="Filtration" class="h-32 mx-auto mb-4" onerror="this.onerror=null;this.src='https://placehold.co/150x150/e0f2fe/0ea5e9?text=Filtration';">
+                        <h4 class="text-xl font-bold mb-2">Filtration</h4>
+                        <p>Separates an insoluble solid from a liquid (e.g., sand from water).</p>
+                    </div>
+                    <!-- Evaporation -->
+                    <div class="card bg-white p-6 rounded-xl shadow-md text-center">
+                        <img src="https://i.imgur.com/u5jQ3qZ.png" alt="Evaporation" class="h-32 mx-auto mb-4" onerror="this.onerror=null;this.src='https://placehold.co/150x150/fef2f2/ef4444?text=Evaporation';">
+                        <h4 class="text-xl font-bold mb-2">Evaporation</h4>
+                        <p>Separates a soluble solid from a liquid (e.g., salt from water).</p>
+                    </div>
+                    <!-- Distillation -->
+                    <div class="card bg-white p-6 rounded-xl shadow-md text-center">
+                        <img src="https://i.imgur.com/tY7wJ9m.png" alt="Distillation" class="h-32 mx-auto mb-4" onerror="this.onerror=null;this.src='https://placehold.co/150x150/ecfdf5/22c55e?text=Distillation';">
+                        <h4 class="text-xl font-bold mb-2">Distillation</h4>
+                        <p>Separates liquids with different boiling points (e.g., alcohol from water).</p>
+                    </div>
+                    <!-- Magnetic Separation -->
+                     <div class="card bg-white p-6 rounded-xl shadow-md text-center">
+                        <img src="https://i.imgur.com/0i9xXlH.png" alt="Magnetic Separation" class="h-32 mx-auto mb-4" onerror="this.onerror=null;this.src='https://placehold.co/150x150/f5f5f5/404040?text=Magnet';">
+                        <h4 class="text-xl font-bold mb-2">Magnetic Separation</h4>
+                        <p>Separates a magnetic substance from a non-magnetic one (e.g., iron filings from sand).</p>
+                    </div>
+                     <!-- Sublimation -->
+                     <div class="card bg-white p-6 rounded-xl shadow-md text-center">
+                        <img src="https://i.imgur.com/z4tYm0v.png" alt="Sublimation" class="h-32 mx-auto mb-4" onerror="this.onerror=null;this.src='https://placehold.co/150x150/f3e8ff/8b5cf6?text=Sublimation';">
+                        <h4 class="text-xl font-bold mb-2">Sublimation</h4>
+                        <p>Separates a substance that sublimes (solid to gas) from one that doesn't (e.g., iodine from salt).</p>
+                    </div>
+                     <!-- Separating Funnel -->
+                     <div class="card bg-white p-6 rounded-xl shadow-md text-center">
+                        <img src="https://i.imgur.com/W2L8r1w.png" alt="Separating Funnel" class="h-32 mx-auto mb-4" onerror="this.onerror=null;this.src='https://placehold.co/150x150/fff7ed/fb923c?text=Funnel';">
+                        <h4 class="text-xl font-bold mb-2">Separating Funnel</h4>
+                        <p>Separates two immiscible liquids (e.g., oil from water).</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz" class="pt-16">
+            <div class="bg-white p-8 rounded-xl shadow-2xl max-w-4xl mx-auto">
+                <h2 class="text-4xl font-bold text-center mb-6">Chemistry Challenge</h2>
+                
+                <!-- Level Selection -->
+                <div id="level-selection" class="text-center">
+                    <p class="text-lg text-gray-600 mb-6">Select your difficulty level to begin the quiz. You'll have 25 questions to answer.</p>
+                    <div class="flex justify-center gap-4">
+                        <button onclick="startQuiz('easy')" class="bg-green-500 text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-green-600 transition">Easy</button>
+                        <button onclick="startQuiz('medium')" class="bg-yellow-500 text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-yellow-600 transition">Medium</button>
+                        <button onclick="startQuiz('hard')" class="bg-red-500 text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-red-600 transition">Hard</button>
+                    </div>
+                </div>
+
+                <!-- Quiz Interface -->
+                <div id="quiz-interface" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <div id="question-counter" class="text-lg font-semibold"></div>
+                        <div id="timer" class="text-2xl font-mono font-bold text-blue-600">15:00</div>
+                    </div>
+                    <div id="question-container" class="mb-6">
+                        <p id="question-text" class="text-xl font-semibold mb-6"></p>
+                        <div id="options-container" class="space-y-3"></div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">Next Question</button>
+                        <button id="submit-btn" onclick="showResults()" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition hidden">Submit Quiz</button>
+                    </div>
+                </div>
+
+                <!-- Results Screen -->
+                <div id="results-screen" class="hidden text-center">
+                    <h3 class="text-3xl font-bold mb-4">Quiz Complete!</h3>
+                    <p id="score-text" class="text-2xl mb-2"></p>
+                    <p id="time-taken-text" class="text-lg text-gray-600 mb-6"></p>
+                    <div id="results-summary" class="text-left mb-8 max-h-96 overflow-y-auto p-4 bg-gray-50 rounded-lg border">
+                        <!-- Detailed results will be injected here -->
+                    </div>
+                    <button onclick="restartQuiz()" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold text-lg hover:bg-blue-700 transition">Play Again</button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Interactive Animations ---
+        function createParticles(container, type) {
+            const numParticles = 30;
+            for (let i = 0; i < numParticles; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const x = Math.random() * 180;
+                const y = Math.random() * 150;
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+
+                if (type === 'homogeneous') {
+                    particle.classList.add(i % 2 === 0 ? 'water' : 'salt');
+                } else { // heterogeneous
+                    if (i < 15) { // water particles spread out
+                         particle.classList.add('water');
+                    } else { // sand particles settle
+                        particle.classList.add('sand');
+                        particle.style.top = `${130 + Math.random() * 20}px`; // Settle at bottom
+                    }
+                }
+                
+                // For random movement effect
+                particle.style.setProperty('--tx', `${(Math.random() - 0.5) * 50}px`);
+                particle.style.setProperty('--ty', `${(Math.random() - 0.5) * 50}px`);
+                particle.style.animationDuration = `${5 + Math.random() * 10}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+
+                container.appendChild(particle);
+            }
+        }
+
+        const homogeneousContainer = document.querySelector('.card:has(.text-purple-600) .relative');
+        const heterogeneousContainer = document.querySelector('.card:has(.text-orange-600) .relative');
+        createParticles(homogeneousContainer, 'homogeneous');
+        createParticles(heterogeneousContainer, 'heterogeneous');
+
+
+        // --- Quiz Logic ---
+        const allQuestions = [
+            // Easy Questions
+            { level: 'easy', question: "Which of the following is an element?", options: ["Water", "Oxygen", "Salt", "Sugar"], answer: "Oxygen", explanation: "Oxygen is a pure substance consisting of only oxygen atoms, so it's an element. Water, salt, and sugar are compounds." },
+            { level: 'easy', question: "What is a mixture of salt and water called?", options: ["Compound", "Element", "Homogeneous Mixture", "Heterogeneous Mixture"], answer: "Homogeneous Mixture", explanation: "Salt dissolves completely in water, creating a uniform mixture where you can't see the individual components. This is a homogeneous mixture." },
+            { level: 'easy', question: "Which method is best for separating sand from water?", options: ["Evaporation", "Filtration", "Distillation", "Magnetism"], answer: "Filtration", explanation: "Filtration is used to separate an insoluble solid (sand) from a liquid (water)." },
+            { level: 'easy', question: "Is air an element, compound, or mixture?", options: ["Element", "Compound", "Mixture", "None of the above"], answer: "Mixture", explanation: "Air is a mixture of various gases like nitrogen, oxygen, argon, and carbon dioxide." },
+            { level: 'easy', question: "What is the chemical symbol for Gold?", options: ["Go", "Gd", "Au", "Ag"], answer: "Au", explanation: "The chemical symbol for Gold is Au, from its Latin name 'aurum'." },
+            { level: 'easy', question: "Which of these is a property of metals?", options: ["Brittle", "Poor conductor", "Dull", "Malleable"], answer: "Malleable", explanation: "Malleability, the ability to be hammered into sheets, is a key property of most metals." },
+            { level: 'easy', question: "A substance made of two or more elements chemically combined is a(n)...", options: ["Element", "Mixture", "Compound", "Solution"], answer: "Compound", explanation: "A compound is formed when elements chemically bond in a fixed ratio, like H₂O (water)." },
+            { level: 'easy', question: "Which technique uses boiling and condensation to separate liquids?", options: ["Filtration", "Evaporation", "Distillation", "Sublimation"], answer: "Distillation", explanation: "Distillation separates liquids based on differences in their boiling points." },
+            { level: 'easy', question: "Oil and water form a...", options: ["Homogeneous Mixture", "Heterogeneous Mixture", "Compound", "Element"], answer: "Heterogeneous Mixture", explanation: "Oil and water do not mix and form separate layers, making it a heterogeneous mixture." },
+            { level: 'easy', question: "Which of these is a noble gas?", options: ["Oxygen", "Hydrogen", "Helium", "Nitrogen"], answer: "Helium", explanation: "Helium (He) is a noble gas, known for being chemically inert." },
+            { level: 'easy', question: "The process of a solid turning directly into a gas is called?", options: ["Evaporation", "Condensation", "Melting", "Sublimation"], answer: "Sublimation", explanation: "Sublimation is the phase transition of a substance directly from the solid to the gas state, without passing through the liquid state." },
+            { level: 'easy', question: "Which of these is NOT a pure substance?", options: ["Iron", "Water", "Salad", "Carbon Dioxide"], answer: "Salad", explanation: "A salad is a mixture of different vegetables and ingredients that are not chemically combined and not in a fixed ratio." },
+            { level: 'easy', question: "What is the smallest particle of an element?", options: ["Molecule", "Atom", "Compound", "Mixture"], answer: "Atom", explanation: "An atom is the smallest unit of an element that retains the properties of that element." },
+            { level: 'easy', question: "Which method would you use to get salt from salt water?", options: ["Filtration", "Decantation", "Evaporation", "Freezing"], answer: "Evaporation", explanation: "Evaporation removes the water by turning it into vapor, leaving the dissolved salt behind." },
+            { level: 'easy', question: "Bronze is an alloy (a solid mixture) of copper and what other metal?", options: ["Zinc", "Tin", "Iron", "Aluminum"], answer: "Tin", explanation: "Bronze is a well-known alloy primarily made of copper, usually with tin as the main additive." },
+            { level: 'easy', question: "What is the chemical symbol for Carbon?", options: ["Ca", "C", "Co", "Cr"], answer: "C", explanation: "The chemical symbol for the element Carbon is C." },
+            { level: 'easy', question: "Is a fruit salad a homogeneous or heterogeneous mixture?", options: ["Homogeneous", "Heterogeneous"], answer: "Heterogeneous", explanation: "A fruit salad is heterogeneous because you can see and separate the different types of fruit." },
+            { level: 'easy', question: "What state of matter are most metals at room temperature?", options: ["Solid", "Liquid", "Gas"], answer: "Solid", explanation: "Most metals, like iron and copper, are solid at room temperature. Mercury is a notable exception." },
+            { level: 'easy', question: "What does the property 'ductility' mean?", options: ["Can be beaten into sheets", "Can be drawn into wires", "Is shiny", "Conducts heat"], answer: "Can be drawn into wires", explanation: "Ductility is the ability of a material to be stretched into a wire." },
+            { level: 'easy', question: "Is dissolving sugar in water a physical or chemical change?", options: ["Physical", "Chemical"], answer: "Physical", explanation: "It's a physical change because the sugar and water are not chemically altered and can be separated by evaporation." },
+            { level: 'easy', question: "What is the most abundant gas in the Earth's atmosphere?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Argon"], answer: "Nitrogen", explanation: "Nitrogen makes up about 78% of the air we breathe." },
+            { level: 'easy', question: "What is the chemical symbol for Sodium?", options: ["S", "So", "Na", "Nd"], answer: "Na", explanation: "The symbol for Sodium is Na, from its Latin name 'natrium'." },
+            { level: 'easy', question: "Is concrete a mixture or a compound?", options: ["Mixture", "Compound"], answer: "Mixture", explanation: "Concrete is a heterogeneous mixture of cement, sand, gravel, and water." },
+            { level: 'easy', question: "What do you call the clear liquid that is poured off after solids have settled?", options: ["Filtrate", "Residue", "Supernatant", "Solvent"], answer: "Supernatant", explanation: "The process is called decantation, and the liquid poured off is the supernatant." },
+            { level: 'easy', question: "Is pure table sugar (sucrose) an element, compound, or mixture?", options: ["Element", "Compound", "Mixture"], answer: "Compound", explanation: "Sucrose (C₁₂H₂₂O₁₁) is a compound made of carbon, hydrogen, and oxygen atoms chemically bonded together." },
+            { level: 'easy', question: "What is a mixture of two or more metals called?", options: ["Compound", "Molecule", "Alloy", "Element"], answer: "Alloy", explanation: "An alloy, like brass or steel, is a solid mixture of metals." },
+            { level: 'easy', question: "What is the solid left behind on the filter paper after filtration called?", options: ["Filtrate", "Residue", "Solute", "Precipitate"], answer: "Residue", explanation: "The insoluble solid trapped by the filter paper is known as the residue." },
+            { level: 'easy', question: "Is rust a compound or a mixture?", options: ["Compound", "Mixture"], answer: "Compound", explanation: "Rust (iron oxide) is a compound formed from the chemical reaction between iron and oxygen." },
+            { level: 'easy', question: "Which is a pure substance?", options: ["Air", "Distilled Water", "Tap Water", "Sea Water"], answer: "Distilled Water", explanation: "Distilled water contains only H₂O molecules, while the others are mixtures." },
+            { level: 'easy', question: "What is the chemical symbol for Iron?", options: ["I", "Ir", "Fe", "Rn"], answer: "Fe", explanation: "The symbol for Iron is Fe, from its Latin name 'ferrum'." },
+            { level: 'easy', question: "Is soil a homogeneous or heterogeneous mixture?", options: ["Homogeneous", "Heterogeneous"], answer: "Heterogeneous", explanation: "Soil is a heterogeneous mixture containing rocks, sand, clay, and organic matter." },
+            { level: 'easy', question: "What is the opposite of a pure substance?", options: ["Element", "Compound", "Mixture", "Solid"], answer: "Mixture", explanation: "Matter is broadly classified into pure substances and mixtures (impure substances)." },
+            { level: 'easy', question: "What is the most abundant element in the Earth's crust?", options: ["Iron", "Silicon", "Aluminum", "Oxygen"], answer: "Oxygen", explanation: "Oxygen is the most abundant element by mass in the Earth's crust, found in minerals like silicates and oxides." },
+            { level: 'easy', question: "Is lemonade (lemon juice, sugar, and water) a mixture or a compound?", options: ["Mixture", "Compound"], answer: "Mixture", explanation: "Lemonade is a homogeneous mixture (a solution) because the components are physically mixed, not chemically bonded." },
+            { level: 'easy', question: "What is the chemical symbol for Potassium?", options: ["P", "Po", "K", "Pt"], answer: "K", explanation: "The symbol for Potassium is K, from its Latin name 'kalium'." },
+            { level: 'easy', question: "Is smoke a mixture or a compound?", options: ["Mixture", "Compound"], answer: "Mixture", explanation: "Smoke is a mixture of solid particles (soot) and gases." },
+            { level: 'easy', question: "Which of these is a compound?", options: ["Diamond (Carbon)", "Methane (CH₄)", "Helium", "Phosphorus"], answer: "Methane (CH₄)", explanation: "Methane is a compound formed from the chemical bonding of Carbon and Hydrogen. The others are elements." },
+            { level: 'easy', question: "Is blood a mixture or a compound?", options: ["Mixture", "Compound"], answer: "Mixture", explanation: "Blood is a complex mixture of cells (red, white), platelets, plasma, water, proteins, and many other substances." },
+            // Medium Questions
+            { level: 'medium', question: "Which of the following is a metalloid?", options: ["Arsenic", "Aluminum", "Sulphur", "Argon"], answer: "Arsenic", explanation: "Arsenic has properties intermediate between metals and non-metals, classifying it as a metalloid." },
+            { level: 'medium', question: "In a water molecule (H₂O), what is the ratio of hydrogen atoms to oxygen atoms by mass?", options: ["1:8", "2:1", "1:16", "8:1"], answer: "1:8", explanation: "The atomic mass of Hydrogen is ~1 and Oxygen is ~16. With two H atoms (total mass 2) and one O atom (mass 16), the ratio is 2:16, which simplifies to 1:8." },
+            { level: 'medium', question: "Milk is an example of a...", options: ["True Solution", "Suspension", "Colloid", "Compound"], answer: "Colloid", explanation: "Milk is a colloid, where tiny globules of fat and protein are dispersed in water. The particles are larger than in a solution but don't settle like in a suspension." },
+            { level: 'medium', question: "Fractional distillation is used to separate miscible liquids with different...", options: ["Densities", "Colors", "Boiling points", "Solubilities"], answer: "Boiling points", explanation: "Fractional distillation is a technique that separates liquids with close boiling points by repeated vaporization and condensation." },
+            { level: 'medium', question: "Which statement about compounds is FALSE?", options: ["They have a fixed composition by mass.", "Their properties are different from their constituent elements.", "They can be separated by physical means.", "Energy is usually released or absorbed when they form."], answer: "They can be separated by physical means.", explanation: "Compounds can only be broken down into their constituent elements by chemical reactions, not by physical means like filtration or evaporation." },
+            { level: 'medium', question: "Which non-metal is a good conductor of electricity?", options: ["Sulphur", "Phosphorus", "Graphite (Carbon)", "Iodine"], answer: "Graphite (Carbon)", explanation: "Graphite, an allotrope of carbon, is an exception among non-metals as it is a good conductor of electricity." },
+            { level: 'medium', question: "A separating funnel is used to separate...", options: ["A solid from a liquid", "Two miscible liquids", "Two immiscible liquids", "A gas from a liquid"], answer: "Two immiscible liquids", explanation: "A separating funnel works by allowing you to drain the denser of two immiscible liquids (like oil and water) from the bottom." },
+            { level: 'medium', question: "What is the main difference between a compound and a mixture?", options: ["Mixtures are always heterogeneous.", "Compounds have chemically bonded constituents.", "Mixtures have a fixed melting point.", "Compounds can have variable proportions."], answer: "Compounds have chemically bonded constituents.", explanation: "The key difference is that elements in a compound are joined by chemical bonds, whereas in a mixture, they are just physically mixed." },
+            { level: 'medium', question: "Which of these substances undergoes sublimation?", options: ["Sodium Chloride", "Ammonium Chloride", "Potassium Chloride", "Calcium Chloride"], answer: "Ammonium Chloride", explanation: "Ammonium chloride is a classic example of a substance that sublimes, turning from a solid directly to a gas when heated." },
+            { level: 'medium', question: "Gunpowder is a mixture of sulphur, charcoal, and...", options: ["Nitre (Potassium Nitrate)", "Sand", "Iron filings", "Sodium Bicarbonate"], answer: "Nitre (Potassium Nitrate)", explanation: "Gunpowder is a heterogeneous mixture of nitre (potassium nitrate), charcoal (carbon), and sulphur." },
+            { level: 'medium', question: "Which of these metals is liquid at room temperature?", options: ["Gallium", "Sodium", "Zinc", "Tungsten"], answer: "Gallium", explanation: "Both Mercury and Gallium are metals that are liquid at or near room temperature. Gallium will melt in your hand." },
+            { level: 'medium', question: "The scattering of light by colloidal particles is known as the...", options: ["Brownian motion", "Tyndall effect", "Photoelectric effect", "Doppler effect"], answer: "Tyndall effect", explanation: "The Tyndall effect is the scattering of a beam of light by particles in a colloid or a very fine suspension. It's why you can see headlight beams in fog." },
+            { level: 'medium', question: "Which property is NOT a characteristic of a mixture?", options: ["No energy change on formation", "Variable composition", "Constituents retain their properties", "Fixed boiling point"], answer: "Fixed boiling point", explanation: "Mixtures typically boil over a range of temperatures, whereas pure compounds have a sharp, fixed boiling point." },
+            { level: 'medium', question: "Brass is a homogeneous mixture (alloy) of which two metals?", options: ["Copper and Tin", "Copper and Zinc", "Iron and Carbon", "Lead and Tin"], answer: "Copper and Zinc", explanation: "Brass is an alloy made primarily of copper and zinc." },
+            { level: 'medium', question: "A solution that contains the maximum amount of solute at a given temperature is called...", options: ["Unsaturated", "Saturated", "Supersaturated", "Concentrated"], answer: "Saturated", explanation: "A saturated solution is one in which no more solute can be dissolved in the solvent at that specific temperature." },
+            { level: 'medium', question: "What is an aqueous solution?", options: ["A solution where the solvent is alcohol", "A solution where the solvent is water", "A highly concentrated solution", "A gaseous mixture"], answer: "A solution where the solvent is water", explanation: "The term 'aqueous' comes from 'aqua', the Latin word for water." },
+            { level: 'medium', question: "Name a metal that is a poor conductor of electricity.", options: ["Copper", "Silver", "Tungsten", "Aluminum"], answer: "Tungsten", explanation: "While still a conductor, Tungsten has significantly higher resistance to electrical flow compared to metals like copper or silver." },
+            { level: 'medium', question: "Give an example of a solid-solid homogeneous mixture.", options: ["Sand and salt", "Steel", "Gunpowder", "Soil"], answer: "Steel", explanation: "Steel is an alloy (a solid solution) of iron and carbon, which are uniformly mixed, making it homogeneous." },
+            { level: 'medium', question: "What happens to the original properties of elements when they form a compound?", options: ["They are retained", "They are completely lost", "They are averaged out", "They become stronger"], answer: "They are completely lost", explanation: "A compound has new properties that are distinct from its constituent elements. For example, sodium (a reactive metal) and chlorine (a toxic gas) form sodium chloride (table salt)." },
+            { level: 'medium', question: "Which separation technique would be best for separating a mixture of iodine and sand?", options: ["Filtration", "Evaporation", "Sublimation", "Decantation"], answer: "Sublimation", explanation: "Iodine sublimes (turns from a solid to a gas) when heated, leaving the sand behind. The iodine vapor can then be cooled to turn it back into a solid." },
+            { level: 'medium', question: "What is the solvent in a 'tincture of iodine'?", options: ["Water", "Alcohol", "Acetone", "Glycerine"], answer: "Alcohol", explanation: "A tincture is a solution where the solvent is alcohol. Tincture of iodine is iodine dissolved in alcohol." },
+            { level: 'medium', question: "What is the primary difference between a suspension and a colloid?", options: ["Color", "Chemical properties", "Particle size", "Temperature"], answer: "Particle size", explanation: "Suspension particles are large and settle out. Colloid particles are smaller and remain dispersed." },
+            { level: 'medium', question: "Is burning a log of wood a physical or chemical change?", options: ["Physical", "Chemical"], answer: "Chemical", explanation: "Burning (combustion) is a chemical reaction that produces new substances like ash, carbon dioxide, and water vapor." },
+            { level: 'medium', question: "Name a soft metal that can be cut with a knife.", options: ["Iron", "Lead", "Potassium", "Zinc"], answer: "Potassium", explanation: "Alkali metals like sodium and potassium are soft enough to be cut with a knife." },
+            { level: 'medium', question: "Why can't you separate an alcohol-water mixture using a separating funnel?", options: ["They have the same density", "They are both clear liquids", "They are miscible", "They react with each other"], answer: "They are miscible", explanation: "Miscible liquids dissolve in each other to form a homogeneous solution, so they won't form separate layers in a funnel." },
+            { level: 'medium', question: "What is a volatile substance?", options: ["A substance that is highly reactive", "A substance that dissolves easily", "A substance that is very dense", "A substance that evaporates easily"], answer: "A substance that evaporates easily", explanation: "Volatile liquids, like alcohol or gasoline, have weak intermolecular forces and turn into a gas at room temperature." },
+            { level: 'medium', question: "What is the process of separating cream from milk called?", options: ["Filtration", "Evaporation", "Distillation", "Centrifugation"], answer: "Centrifugation", explanation: "Centrifugation spins the mixture at high speed, causing the less dense cream to separate from the denser milk." },
+            { level: 'medium', question: "What is the main difference between simple distillation and evaporation?", options: ["Evaporation uses heat, distillation does not", "Distillation collects the vaporized solvent", "Evaporation separates liquids", "Distillation separates solids"], answer: "Distillation collects the vaporized solvent", explanation: "In evaporation, the solvent is lost to the air. In distillation, the solvent is cooled and collected as a distillate." },
+            { level: 'medium', question: "What is the chemical formula for table salt?", options: ["KCl", "NaCl", "CaCl₂", "H₂O"], answer: "NaCl", explanation: "Table salt is the compound sodium chloride, with the chemical formula NaCl." },
+            { level: 'medium', question: "What is a heterogeneous mixture of a liquid and a solid where the solid does not dissolve?", options: ["Solution", "Colloid", "Suspension", "Emulsion"], answer: "Suspension", explanation: "A suspension, like muddy water, consists of solid particles suspended in a liquid that will eventually settle." },
+            { level: 'medium', question: "Why is air considered a mixture and not a compound?", options: ["Its components can be separated physically", "It is a gas", "It supports life", "It has a fixed composition"], answer: "Its components can be separated physically", explanation: "The gases in air are not chemically bonded and can be separated by processes like fractional distillation of liquid air. Also, its composition can vary slightly." },
+            { level: 'medium', question: "Which noble gas is known to be radioactive?", options: ["Helium", "Neon", "Argon", "Radon"], answer: "Radon", explanation: "Radon (Rn) is a radioactive noble gas." },
+            { level: 'medium', question: "What is the name of the apparatus used to condense vapor back into a liquid during distillation?", options: ["Beaker", "Fractionating Column", "Liebig Condenser", "Round-bottom flask"], answer: "Liebig Condenser", explanation: "The Liebig condenser has a cold water jacket that cools the vapor, causing it to condense back into a liquid." },
+            { level: 'medium', question: "What is an emulsion?", options: ["A mixture of a gas in a liquid", "A mixture of a solid in a solid", "A colloid of two immiscible liquids", "A solution with a high concentration"], answer: "A colloid of two immiscible liquids", explanation: "An emulsion is a special type of colloid where small droplets of one liquid are dispersed in another, like oil in vinegar (mayonnaise)." },
+            // Hard Questions
+            { level: 'hard', question: "When iron and sulphur are heated together, they form iron (II) sulphide. The product is a...", options: ["Homogeneous mixture", "Heterogeneous mixture", "Compound", "Element"], answer: "Compound", explanation: "Heating causes a chemical reaction between iron and sulphur, forming a new substance, iron (II) sulphide, which is a compound with properties different from both iron and sulphur." },
+            { level: 'hard', question: "A mixture of ethanol (boiling point 78°C) and water (boiling point 100°C) is best separated by...", options: ["Simple Distillation", "Fractional Distillation", "Using a separating funnel", "Evaporation"], answer: "Fractional Distillation", explanation: "Because the boiling points of ethanol and water are relatively close, fractional distillation is required for an efficient separation." },
+            { level: 'hard', question: "Which of the following describes the particles in a suspension?", options: ["They are dissolved and invisible.", "They are large enough to be seen and will settle over time.", "They scatter light but do not settle.", "They are chemically bonded to the solvent."], answer: "They are large enough to be seen and will settle over time.", explanation: "Suspensions, like muddy water, consist of large, insoluble particles that will eventually settle out due to gravity." },
+            { level: 'hard', question: "During the formation of a compound, the properties of the constituent elements are...", options: ["Retained", "Averaged", "Completely lost", "Enhanced"], answer: "Completely lost", explanation: "A key characteristic of a chemical reaction is that the resulting compound has entirely new properties. For example, flammable hydrogen and combustion-supporting oxygen form water, which extinguishes fire." },
+            { level: 'hard', question: "Which separation technique relies on the difference in solubility of components in a solvent?", options: ["Chromatography", "Solvent Extraction", "Centrifugation", "Decantation"], answer: "Solvent Extraction", explanation: "Solvent extraction works by using a solvent that dissolves one component of a mixture but not the others, allowing for their separation." },
+            { level: 'hard', question: "Why is a mixture of iron filings and sulphur powder considered heterogeneous, while iron (II) sulphide is a compound?", options: ["The mixture can be separated by a magnet.", "The mixture has a fixed ratio of components.", "The compound is magnetic.", "The compound can be separated physically."], answer: "The mixture can be separated by a magnet.", explanation: "The ability to separate the iron with a magnet proves that the iron and sulphur in the mixture have retained their individual properties and are not chemically bonded, which is characteristic of a heterogeneous mixture." },
+            { level: 'hard', question: "An 'azeotrope' is a mixture of liquids that...", options: ["Cannot be separated by any means.", "Has a constant boiling point and composition throughout distillation.", "Separates into three layers.", "Reacts violently when heated."], answer: "Has a constant boiling point and composition throughout distillation.", explanation: "An azeotrope is a special type of mixture that behaves like a pure substance during boiling, meaning it cannot be separated by simple or fractional distillation." },
+            { level: 'hard', question: "What is the solvent used to dissolve sulphur but not charcoal in a mixture of the two?", options: ["Water", "Ethanol", "Carbon Disulphide", "Hydrochloric Acid"], answer: "Carbon Disulphide", explanation: "Carbon disulphide is a nonpolar solvent that is excellent at dissolving other nonpolar substances like sulphur, while charcoal (carbon) remains insoluble." },
+            { level: 'hard', question: "In paper chromatography, separation is based on...", options: ["Differential boiling points", "Differential adsorption and solubility", "Differential density", "Differential particle size"], answer: "Differential adsorption and solubility", explanation: "Chromatography separates components of a mixture based on how they distribute between a stationary phase (the paper) and a mobile phase (the solvent). This depends on their solubility in the solvent and their adsorption to the paper." },
+            { level: 'hard', question: "A mixture of sand, common salt, and ammonium chloride is given. What is the correct sequence of separation techniques to separate the three?", options: ["Sublimation, followed by filtration, then evaporation", "Magnetic separation, then distillation", "Filtration, then sublimation, then evaporation", "Evaporation, then filtration, then sublimation"], answer: "Sublimation, followed by filtration, then evaporation", explanation: "First, heat the mixture to sublime the ammonium chloride. Then, add water to dissolve the salt, and use filtration to separate the insoluble sand. Finally, use evaporation to recover the salt from the water." },
+            { level: 'hard', question: "How can you prove that water is a compound using electrolysis?", options: ["It conducts electricity", "It produces hydrogen and oxygen in a fixed 2:1 volume ratio", "It gets hot during the process", "The gases produced can be re-ignited"], answer: "It produces hydrogen and oxygen in a fixed 2:1 volume ratio", explanation: "Electrolysis of water always produces hydrogen and oxygen gases in a 2:1 ratio by volume, demonstrating the fixed composition of a compound." },
+            { level: 'hard', question: "What is the role of the fractionating column in fractional distillation?", options: ["To heat the mixture evenly", "To provide a large surface area for repeated vaporization and condensation", "To cool the vapor", "To measure the temperature"], answer: "To provide a large surface area for repeated vaporization and condensation", explanation: "The beads or plates in the column allow the vapor to condense and re-vaporize multiple times, effectively enriching the vapor with the more volatile component." },
+            { level: 'hard', question: "How would you separate a mixture of glucose (soluble in water) and chalk powder (insoluble)?", options: ["Sublimation", "Add water, filter, then evaporate filtrate", "Distillation", "Use a magnet"], answer: "Add water, filter, then evaporate filtrate", explanation: "First, dissolve the glucose in water. Then, filter out the insoluble chalk powder. Finally, evaporate the water from the filtrate to recover the solid glucose." },
+            { level: 'hard', question: "Why is a solution considered a mixture, even though it appears uniform?", options: ["It involves a chemical reaction", "The components are in a fixed ratio", "The components are not chemically bonded and can be separated physically", "It is always a liquid"], answer: "The components are not chemically bonded and can be separated physically", explanation: "Despite its uniform appearance, a solution's components (solute and solvent) are only physically mixed and can be separated by methods like evaporation, retaining their original chemical identities." },
+            { level: 'hard', question: "Explain how a centrifuge speeds up the process of sedimentation.", options: ["It heats the mixture", "It uses a chemical reaction", "It applies a strong centrifugal force greater than gravity", "It dissolves the particles"], answer: "It applies a strong centrifugal force greater than gravity", explanation: "By spinning at high speeds, a centrifuge creates a force much stronger than Earth's gravity, causing denser particles to settle to the bottom of the tube much faster." },
+            { level: 'hard', question: "What is the purpose of adding alum to muddy water, a process called 'loading'?", options: ["To disinfect the water", "To make fine suspended particles heavier and settle faster", "To change the color of the water", "To dissolve the mud"], answer: "To make fine suspended particles heavier and settle faster", explanation: "Alum causes the very fine, suspended clay particles to clump together (coagulate), making them heavier and causing them to settle down more quickly." },
+            { level: 'hard', question: "How can you obtain pure copper sulphate crystals from an impure solid sample?", options: ["Evaporation to dryness", "Sublimation", "Filtration", "Crystallization"], answer: "Crystallization", explanation: "Dissolve the impure sample in hot water to make a saturated solution, filter out insoluble impurities, and then allow the solution to cool slowly. Pure crystals will form, leaving soluble impurities behind in the solution." },
+            { level: 'hard', question: "A student mixes yellow sulphur powder and grey iron filings. What is the color of the final product after strong heating?", options: ["Greyish-yellow", "Yellow", "Grey", "Black"], answer: "Black", explanation: "Heating causes a chemical reaction, forming a new compound, iron(II) sulphide, which is a black solid." },
+            { level: 'hard', question: "What is the principle of separating two solids by using a suitable solvent?", options: ["One solid must be magnetic", "The solids must have different densities", "One solid must be soluble in the solvent while the other is not", "The solids must have different colors"], answer: "One solid must be soluble in the solvent while the other is not", explanation: "This technique, also known as solvent extraction, relies on the differential solubility of the components of the mixture." },
+            { level: 'hard', question: "Why is helium preferred over hydrogen for filling weather balloons, despite hydrogen being lighter?", options: ["Helium is cheaper", "Hydrogen is a compound", "Helium is chemically inert and non-flammable", "Hydrogen is difficult to produce"], answer: "Helium is chemically inert and non-flammable", explanation: "Hydrogen is extremely flammable and poses a significant safety risk, whereas helium is a noble gas and does not burn." },
+            { level: 'hard', question: "What type of mixture is fog?", options: ["Suspension", "Solution", "Alloy", "Colloid (Aerosol)"], answer: "Colloid (Aerosol)", explanation: "Fog is a type of colloid called an aerosol, where tiny liquid water droplets are dispersed in a gas (air)." },
+            { level: 'hard', question: "What is the difference between 'malleability' and 'ductility'?", options: ["Malleability is for non-metals, ductility is for metals", "Malleability is being drawn into wires, ductility is being beaten into sheets", "Malleability is being beaten into sheets, ductility is being drawn into wires", "They are the same property"], answer: "Malleability is being beaten into sheets, ductility is being drawn into wires", explanation: "These are two distinct physical properties of metals. Malleability refers to shaping into sheets, while ductility refers to stretching into wires." },
+        ];
+
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let timerInterval;
+        let timeRemaining = 900; // 15 minutes in seconds
+
+        const levelSelectionDiv = document.getElementById('level-selection');
+        const quizInterfaceDiv = document.getElementById('quiz-interface');
+        const resultsScreenDiv = document.getElementById('results-screen');
+        const questionCounter = document.getElementById('question-counter');
+        const timerDisplay = document.getElementById('timer');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz(level) {
+            const filteredQuestions = allQuestions.filter(q => q.level === level);
+            // Ensure we don't try to slice more questions than available
+            const questionCount = Math.min(25, filteredQuestions.length);
+            currentQuestions = shuffleArray(filteredQuestions).slice(0, questionCount);
+            
+            if (currentQuestions.length === 0) {
+                alert("No questions available for this level.");
+                return;
+            }
+
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            timeRemaining = 900;
+            
+            levelSelectionDiv.classList.add('hidden');
+            quizInterfaceDiv.classList.remove('hidden');
+            resultsScreenDiv.classList.add('hidden');
+
+            displayQuestion();
+            startTimer();
+        }
+
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${currentQuestions.length}`;
+            questionText.textContent = question.question;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray([...question.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('quiz-option', 'w-full', 'text-left', 'p-4', 'border-2', 'rounded-lg');
+                button.onclick = () => selectOption(button, option);
+                optionsContainer.appendChild(button);
+            });
+
+            nextBtn.classList.toggle('hidden', currentQuestionIndex === currentQuestions.length - 1);
+            submitBtn.classList.toggle('hidden', currentQuestionIndex !== currentQuestions.length - 1);
+        }
+
+        function selectOption(button, selectedOption) {
+            document.querySelectorAll('.quiz-option').forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+            userAnswers[currentQuestionIndex] = selectedOption;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                // You can add a message here to prompt the user to select an answer
+                // For now, we'll just store null and move on.
+                userAnswers[currentQuestionIndex] = null;
+            }
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                 userAnswers[currentQuestionIndex] = null;
+            }
+
+            quizInterfaceDiv.classList.add('hidden');
+            resultsScreenDiv.classList.remove('hidden');
+
+            let score = 0;
+            const resultsSummary = document.getElementById('results-summary');
+            resultsSummary.innerHTML = '';
+
+            currentQuestions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === q.answer;
+                if (isCorrect) {
+                    score++;
+                }
+
+                const resultDiv = document.createElement('div');
+                resultDiv.classList.add('p-4', 'mb-4', 'border', 'rounded-lg');
+                resultDiv.innerHTML = `
+                    <p class="font-bold">${index + 1}. ${q.question}</p>
+                    <p class="my-2 ${isCorrect ? 'text-green-600' : 'text-red-600'}">Your answer: ${userAnswer || 'Not answered'}</p>
+                    ${!isCorrect ? `<p class="my-2 text-green-700">Correct answer: ${q.answer}</p>` : ''}
+                    <div class="explanation"><strong>Explanation:</strong> ${q.explanation}</div>
+                `;
+                resultsSummary.appendChild(resultDiv);
+            });
+
+            document.getElementById('score-text').textContent = `Your Score: ${score} out of ${currentQuestions.length}`;
+            const timeTaken = 900 - timeRemaining;
+            const minutes = Math.floor(timeTaken / 60);
+            const seconds = timeTaken % 60;
+            document.getElementById('time-taken-text').textContent = `Time taken: ${minutes}m ${seconds}s`;
+        }
+
+        function restartQuiz() {
+            resultsScreenDiv.classList.add('hidden');
+            levelSelectionDiv.classList.remove('hidden');
+        }
+
+    </script>
+</body>
+</html>
